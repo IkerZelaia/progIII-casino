@@ -25,38 +25,50 @@ public class Horse implements Comparable<Horse>{
 	
 	private static final Color[] BASE_COLORS = {CHESTNUT, WHITE, DARK, GRAY, GINGER, CREAM};
 	private static final Color[] MANE_COLORS = {WHITE, DARK, CHESTNUT, GRAY};
-	private static final String[] NAMES1 = {"", "Sea", "Sunday", "American", "War", "Deep", "Gold", "Vaguely", "Forever", "Admire", "Chestnut", "Native", "Black", "Red", "Flying", "Loud", "Jolly","Silly","River", "Speed", "Card" };
-	private static final String[] NAMES2 = {"Biscuit", "Silence", "Pharaoh", "Admiral", "Secretariat", "Eclipse", "Assault", "Impact", "Arabian", "Turk", "Sultan", "Young", "Opera", "Tempo", "Soverignty", "City", "Dancer", "Ship", "Diamond", "Cross", "Ace", "King"};
+	private static final String[] NAMES1 = {"", "Sea", "Sunday", "American", "War", "Deep", "Gold", "Vaguely", "Forever", "Admire", "Chestnut", "Darley", "Godolphin", "Byerly","Native", "Black", "Red", "Flying", "Loud", "Jolly","Silly","River", "Speed", "Card", "Slow" , "Silver", "Ghost", "Imperial"};
+	private static final String[] NAMES2 = {"Biscuit", "Silence", "Pharaoh", "Admiral", "Secretariat", "Eclipse", "Assault", "Impact", "Arabian", "Turk", "Sultan", "Young", "Opera", "Tempo", "Soverignty", "City", "Dancer", "Ship", "Diamond", "Cross", "Ace", "King", "Valkyrie", "Bullet", "Rider"};
+	public static final double STAMINA_CONSERVATION_CONSTATNT = 0.4;
+	public static final double STAMINA_DRAIN_CONSTANT = 5;
 	
 	private Random horseSeed;
 	
+	private Color color1, color2;
 	private String name;
 	private ImageIcon image;
 	private BufferedImage iBase, iMane, iMaskMain, iMaskSec;
 	private JProgressBar raceProgressBar;
-	public int speed = 1500, accel = 30, stam = 750, potential;
+	
+	public double speed = 1500, accel = 30, stam = 750, potential;
 	public double consistency;
 	public int winningStreak = 0;
+	
 	public double distanceRun = 0;
 	public double performance;
-	public int targetSpeed, currentSpeed;
+	
+	public double targetSpeed, currentSpeed;
+	public double realAcc, realSpd;
+	
+	public boolean finished, isEarly = false, isLate = false;
+	
 	public double hp;
-	public boolean finished;
-	public boolean isTired;
+	public boolean isTired, isSpurt;
+	public double horseStm;
+	
 	public Style style;
 	
 	public enum Style{
-		PUNTERO(1, 1, 1.3, 0.7),
-		ACECHADOR(1, 1.2, 1, 1.5),
-		CERRADOR(0.8, 2, 0.6, 2.5);
+		FRONTRUNNER(0, 0.05, 1, 1),
+		PACER(0.1, 0.175, 0.75, 1.75),
+		CLOSER(0.175, 0.225, 0.5, 2.25);
 		
-		public double accMultEarly, accMultLate, stmMult, spdMultLate;
+		public double closestToLead, furthestFromLead, paceDownMult, spurtMult;
 		
-		Style(double accMultEarly, double accMultLate, double stmMult , double spdMultLate){
-			this.accMultEarly= accMultEarly;
-			this.accMultLate = accMultLate;
-			this.stmMult = stmMult;
-			this.spdMultLate = spdMultLate;
+		Style(double lowerBound, double higherBound, double pacedown, double spurt){
+		
+			this.closestToLead = lowerBound;
+			this.furthestFromLead = higherBound;
+			this.paceDownMult = pacedown;
+			this.spurtMult = spurt;
 		}
 		
 		
@@ -123,20 +135,22 @@ public class Horse implements Comparable<Horse>{
 		Color bColor = BASE_COLORS[horseSeed.nextInt(BASE_COLORS.length)];
 		Color mColor = MANE_COLORS[horseSeed.nextInt(MANE_COLORS.length)];
 		
-		Color dColor1 = new Color(horseSeed.nextInt(256), horseSeed.nextInt(256), horseSeed.nextInt(256));
-		Color dColor2 = new Color(horseSeed.nextInt(256), horseSeed.nextInt(256), horseSeed.nextInt(256));
+		color1 = new Color(horseSeed.nextInt(256), horseSeed.nextInt(256), horseSeed.nextInt(256));
+		color2 = new Color(horseSeed.nextInt(256), horseSeed.nextInt(256), horseSeed.nextInt(256));
 		
 		colorHorse(bColor, iBase);
 		colorHorse(mColor, iMane);
-		colorHorse(dColor1, iMaskMain);
-		colorHorse(dColor2, iMaskSec);
+		colorHorse(color1, iMaskMain);
+		colorHorse(color2, iMaskSec);
 		
 		overlay(iBase, iMane);
 		overlay(iBase, iMaskMain);
 		overlay(iBase, iMaskSec);
 		
 		raceProgressBar = new JProgressBar(0, 10000000);
-		raceProgressBar.setForeground(dColor1);
+		raceProgressBar.setForeground(color1);
+		raceProgressBar.setBackground(color1.darker());
+		
 		raceProgressBar.setOpaque(false);
 		raceProgressBar.setValue(0);
 		
@@ -144,49 +158,77 @@ public class Horse implements Comparable<Horse>{
 		return ic;
 	}
 	
-	public void calculateTargetSpeed(Race r, boolean late) {
-		ArrayList<Horse> horses = r.getHorses();
+	
+	public double setHorseStam(double v) {
+		return v > realSpd ? Math.pow(realSpd, 2)/ (2000*2000) : Math.pow(v, 2)/ (2000*2000) ;
+	}
+	
+	public double calculateHP(Race r, double d, double v) {
+
+		double k = setHorseStam(v)*r.raceStm*STAMINA_DRAIN_CONSTANT;
 		
-		if (late) {
-			this.targetSpeed = this.speed;
-			return;
+		return k*d/v;
+	}
+	
+	public double calculatePace(Race r) {
+		if (isSpurt) {
+			return this.realSpd*style.spurtMult;
 		}
 		
-		if (style == Style.PUNTERO) {
-			if (horses.getFirst().equals(this)) {
-				this.targetSpeed = this.speed*2/3;
-				return;
-			}
-			
-			this.targetSpeed = this.speed;
-			
-		}
-		else if (style == Style.CERRADOR ) {
-			if (horses.getFirst().equals(this)) {
-				this.targetSpeed = this.speed/3;
-				return;
-			}
-			
-			if (horses.getFirst().distanceRun - this.distanceRun > r.getDistance()/4) {
-				this.targetSpeed = this.speed;
+		double hpNeeded = calculateHP(r, (r.getDistance() - this.distanceRun), this.currentSpeed);
+		
+		if (this.isLate) {
+			double hpNeededSpurt = calculateHP(r, (r.getDistance() - this.distanceRun), this.realSpd*this.style.spurtMult);
+		
+			if (this.hp - hpNeededSpurt >= 0) {
+				this.isSpurt = true;
+				return this.realSpd*style.spurtMult;
 			}
 			else {
-				this.targetSpeed = this.speed/2;
+				return this.hp - hpNeeded >= this.stam*STAMINA_CONSERVATION_CONSTATNT ? this.realSpd : 0;
 			}
 		}
 		else {
-			if (horses.getFirst().equals(this)) {
-				this.targetSpeed = this.speed/2;
-			}
 			
-			if (horses.getFirst().distanceRun - this.distanceRun > r.getDistance()/7) {
-				this.targetSpeed = this.speed;
-			}
-			else {
-				this.targetSpeed = this.speed/2;
-			}
-			
+			return this.hp - hpNeeded >= this.stam*STAMINA_CONSERVATION_CONSTATNT ? this.realSpd : 0;
+		}	
+		
+		
+	}
+	
+	public void calculateTargetSpeed(Race r) {
+		
+		ArrayList<Horse> horses = r.getHorses();
+		
+		if (this.isLate || this.isEarly) {
+			this.targetSpeed = calculatePace(r);
 		}
+		else {
+			double dist = horses.getFirst().distanceRun - this.distanceRun;
+			double closest = this.style.closestToLead*r.getDistance() ;
+			double furthest = this.style.furthestFromLead*r.getDistance() ;
+			if (dist  >= closest && dist <= furthest) {
+				this.targetSpeed = calculatePace(r);
+			}
+			else{
+				if (dist < closest ) {
+					this.targetSpeed = horses.getFirst().currentSpeed*style.paceDownMult ;
+				}
+				else {
+					this.targetSpeed = this.realSpd;
+				}
+			}
+			
+			if (this.targetSpeed > this.realSpd) {
+				this.targetSpeed = this.realSpd;
+			}
+		}
+		
+		if (this.isTired) {
+			this.targetSpeed /= 2;
+		}
+		
+		
 	}
 	
 	private void colorHorse(Color c, BufferedImage i) {
@@ -213,7 +255,7 @@ public class Horse implements Comparable<Horse>{
 		    		Color imageColor = new Color(colorNum);
 		    		i1.setRGB(x, y, imageColor.getRGB());
 		    	}
-		        
+		  
 		        
 		    }
 		}
@@ -247,16 +289,24 @@ public class Horse implements Comparable<Horse>{
 	public void setName(String s) {
 		this.name = s;
 	}
-	
+	public Color[] getColors() {
+		
+		return new Color[] {color1, color2};
+	}
 	@Override
 	public String toString() {
 		// TODO Auto-generated method stub
-		return name + ": " + distanceRun +"m " + hp + "/" + stam + "hp " ;
+		return name + "| " + distanceRun/Race.SPEED_TO_DISTANCE_RATIO +"m | " + hp + "/" + stam + "hp | speed:" + currentSpeed + " |"  ;
 	}
 
 	@Override
 	public int compareTo(Horse o) {
 		
 		return this.distanceRun <= o.distanceRun ? 1 : -1;
+	}
+	
+	public boolean equalsHorse(Horse obj) {
+		
+		return this.name ==  obj.name;
 	}
 }

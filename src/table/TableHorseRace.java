@@ -47,6 +47,8 @@ public class TableHorseRace extends JPanel{
 	 */
 	private static final long serialVersionUID = 1L;
 	
+	
+	
 	private static final Color COLOR_DORADO = new Color(212, 175, 55);
 	private static final Color COLOR_BURDEOS = new Color(110, 15, 30);
 	private static final Color COLOR_BURDEOS_HOVER = new Color(145, 25, 45);
@@ -111,10 +113,13 @@ public class TableHorseRace extends JPanel{
 		panelMenu.add(lTitulo, BorderLayout.CENTER);
 		
 		dinero = 2000;
-		labelDinero = new JLabel("Dinero: " + dinero, SwingConstants.LEADING);
+		labelDinero = new JLabel("Dinero: " + Math.round(dinero*100)/100.0, SwingConstants.LEADING);
 		labelDinero.setFont(new Font("Times New Roman", Font.PLAIN, 15));
 		labelDinero.setForeground(COLOR_DORADO);
-		panelMenu.add(labelDinero, BorderLayout.EAST);
+		JPanel panelDinero = new JPanel(new GridLayout());
+		panelDinero.add(labelDinero);
+		panelDinero.setOpaque(false);
+		panelMenu.add(panelDinero, BorderLayout.EAST);
 		
 		panelCentral.add(panelRace);
 		panelCentral.add(panelData);
@@ -162,11 +167,7 @@ public class TableHorseRace extends JPanel{
 			JPanel temp = new JPanel( new BorderLayout(5, 0));
 			ImageIcon i = new ImageIcon(h.getImage().getImage().getScaledInstance(horseSize,horseSize , Image.SCALE_SMOOTH));
 			JButton b = new JButton (i);
-			JProgressBar p = h.getProgress();
-			
-			
-			
-			b.setOpaque(false);
+	
 			b.setContentAreaFilled(false);
 			b.setBorderPainted(false);
 			b.addActionListener(e -> loadHorse(h));
@@ -207,8 +208,10 @@ public class TableHorseRace extends JPanel{
 		panelInfoRace.remove(1);
 		
 		JPanel panelH = new JPanel(new BorderLayout());
-		panelH.setBorder(BorderFactory.createLineBorder(COLOR_BEIGE, 3, true));
-		panelH.add(new JLabel(h.getName(), SwingConstants.CENTER), BorderLayout.NORTH);
+		panelH.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(5,0,5,0,h.getColors()[0]), BorderFactory.createMatteBorder(0,5,0,5,h.getColors()[1])));
+		
+		
+		panelH.add(new JLabel(h.getName(), SwingConstants.CENTER) , BorderLayout.NORTH);
 		
 		JPanel panelS = new JPanel(new GridLayout(5, 1));
 		JProgressBar pbSPD = new JProgressBar();
@@ -221,21 +224,21 @@ public class TableHorseRace extends JPanel{
 		pbSTM.setString("RESISTENCIA: " + h.stam);
 		pbSTM.setStringPainted(true);
 		
-		pbSPD.setValue(h.speed*100/2000);
-		pbACC.setValue(h.accel*100/50);
-		pbSTM.setValue(h.stam*100/2000);
+		pbSPD.setValue((int) (h.speed*100/2000));
+		pbACC.setValue((int) (h.accel*100/50));
+		pbSTM.setValue((int) (h.stam*100/2000));
 		
 		JPanel panelS2 = new JPanel(new GridLayout(1, 2));
 		JLabel lStyle = new JLabel("", SwingConstants.CENTER);
 		
-		if (h.style == Horse.Style.CERRADOR) {
-			lStyle.setText("Estilo: Cerrador");
+		if (h.style == Horse.Style.CLOSER) {
+			lStyle.setText("Estilo: Closer");
 		}
-		if (h.style == Horse.Style.PUNTERO) {
-			lStyle.setText("Estilo: Puntero");
+		if (h.style == Horse.Style.FRONTRUNNER) {
+			lStyle.setText("Estilo: Front-Runner");
 		}
-		if	(h.style == Horse.Style.ACECHADOR) {
-			lStyle.setText("Estilo: Acechador");
+		if	(h.style == Horse.Style.PACER) {
+			lStyle.setText("Estilo: Pacer");
 		}
 			
 		JLabel lPotencial = new JLabel("Potencial: " + h.potential, SwingConstants.CENTER);
@@ -290,18 +293,31 @@ public class TableHorseRace extends JPanel{
 	}
 	private void endRace() {
 		panelData.removeAll();
-		JPanel panelResult = new JPanel(new GridLayout(5, 1));
+		System.out.println(currentRace.getHorses());
+		
+		JPanel panelResult = new JPanel(new GridLayout(6, 1));
 		Horse h =  currentRace.getHorses().get(0);
 		Horse h2 =  currentRace.getHorses().get(1);
 		Horse h3 =  currentRace.getHorses().get(2);
+		double ganancia  = 0 ;
 		
-		if (h.equals(betHorse)) {
-			dinero += apuestaActual*2;
-		}else if (h2.equals(betHorse)) {
-			dinero += apuestaActual*1.5;
-		}else if (h3.equals(betHorse)) {
-			dinero += apuestaActual;
+		if (h.equalsHorse(betHorse)) {
+			ganancia = apuestaActual*2;
+			betHorse.winningStreak += 1;
+		}else {
+			betHorse.winningStreak = 0;
+			if (h2.equalsHorse(betHorse)) {
+				ganancia = apuestaActual*1.5;
+				
+			}else if (h3.equalsHorse(betHorse)) {
+				ganancia = apuestaActual;
+				
+			}
 		}
+		
+		
+		
+		ganancia *= ((betHorse.winningStreak - 1)/10.0 + 1);
 		
 		JPanel panelPodio = new JPanel(new BorderLayout());
 		panelPodio.add(new JLabel(h2.getImage(), SwingConstants.CENTER), BorderLayout.WEST);
@@ -313,7 +329,7 @@ public class TableHorseRace extends JPanel{
 		JButton bMantener = new JButton("SI");
 		JButton bDeshechar = new JButton("NO");
 		bMantener.addActionListener(e -> loadRace(betHorse));
-		bDeshechar.addActionListener(e -> loadHorse(null));
+		bDeshechar.addActionListener(e -> loadRace(null));
 		
 		panelBotones.add(bMantener);
 		panelBotones.add(bDeshechar);
@@ -322,11 +338,14 @@ public class TableHorseRace extends JPanel{
 		panelResult.add(new JLabel("Caballo ganador: " + h.getName() , SwingConstants.CENTER));
 		panelResult.add(new JLabel(h.getImage(), SwingConstants.CENTER));
 		panelResult.add(panelPodio);
+		panelResult.add(new JLabel("Tu caballo: " + betHorse.getName() + " ha quedado " + (currentRace.getHorses().indexOf(betHorse) + 1) +"º, ganas " + ganancia + "€", SwingConstants.CENTER));
 		panelResult.add(new JLabel("Quieres mantener con el mismo caballo para la siguiente carrera?", SwingConstants.CENTER));
 		panelResult.add(panelBotones);
 		
+	
 		
-		
+		dinero += ganancia;
+		labelDinero.setText("Dinero: " + Math.round(dinero*100)/100);
 		
 		panelData.add(panelResult);
 		
@@ -348,10 +367,8 @@ public class TableHorseRace extends JPanel{
 		@Override
 		public void run() {
 			
-			int timer = 0;
-			double raceAcc = currentRace.getSurfice().accMult*currentRace.getWeather().accMult;
-			double raceSpd = currentRace.getSurfice().spdMult*currentRace.getWeather().spdMult;
-			double raceStm = currentRace.getSurfice().stmMult*currentRace.getWeather().stmMult;
+			float timer = 0;
+			
 			for (Horse h : currentRace.getHorses()) {
 				h.distanceRun = 0;
 				if (!Main.debugPerfectHorses()) {
@@ -360,74 +377,91 @@ public class TableHorseRace extends JPanel{
 				else {
 					h.performance = 1;
 				}
-				
+				h.isSpurt = false;
 				h.finished = false;
 				h.hp = h.stam;
 				h.isTired = false;
+				h.distanceRun = 0;
+				h.currentSpeed = 0;
 				
 			}
 			
 			while(!isInterrupted()) {
 				try {
+					
 					for(Horse h : currentRace.getHorses()) {
 						if(!h.finished) {
-							boolean isLateRace = h.distanceRun >= 2*currentRace.getDistance()/3;
+							h.isLate =  h.distanceRun >= currentRace.getDistance()*Race.LATE_PERCENTAGE;
+							h.isEarly = h.distanceRun <= currentRace.getDistance()*Race.EARLY_PERCENTAGE;
 							
-							h.calculateTargetSpeed(currentRace, isLateRace);
+							h.realAcc = h.accel*h.performance*currentRace.raceAcc;
+							h.realSpd = h.speed*h.performance*currentRace.raceSpd;
+							h.calculateTargetSpeed(currentRace);
 							
-							double topSpeed = h.targetSpeed*raceSpd*h.performance;
 							
-							topSpeed *= isLateRace ? h.style.spdMultLate : 1;
+							h.horseStm = h.setHorseStam(h.currentSpeed);
 							
-							double actualAcc = h.accel*h.performance*raceAcc;
 							
-							actualAcc *= isLateRace ? h.style.accMultLate : h.style.accMultEarly;
 							
-							if (h.currentSpeed > topSpeed) {
+							
+							//h.targetSpeed = h.calculatePace(currentRace);
+							
+							
+							
+							
+							if (h.currentSpeed > h.targetSpeed) {
 								
-								h.currentSpeed -= actualAcc;
+								h.currentSpeed -= h.realAcc;
 							}
 							else {
-								h.currentSpeed += actualAcc;
+								h.currentSpeed += h.realAcc;
 							}
 							
+
 							
 							
 							if (!h.isTired) {
-								h.hp -= 4*(raceStm)*(h.currentSpeed)/(h.speed)*h.style.stmMult;
+								h.hp -= Horse.STAMINA_DRAIN_CONSTANT*currentRace.raceStm*h.horseStm;
 								if (h.hp <= 0 ) {
 									h.isTired = true;
+									//System.out.println(timer);
 								}
 							}
-							else {
-								h.currentSpeed *= 0.95;
-								h.hp += h.stam/200;
-								if (h.hp >=  h.stam/2) {
-									h.isTired = false;
-								}
-								
-							}
 							
 							
-							h.distanceRun += h.currentSpeed/400;
 							
+							h.distanceRun += h.currentSpeed;
 							
 							JProgressBar pb = h.getProgress();
+							pb.setStringPainted(false);
+							
+							
 							if (h.isTired) {
-								pb.setString("CANSADO");
 								pb.setStringPainted(true);
+								pb.setString("CANSADO");
+								
+							}
+							if (h.isSpurt){
+								pb.setStringPainted(true);
+								pb.setString("SPRINT FINAL");
+							}
+						
+							
+							if(betHorse.equalsHorse(h)) {
+								pb.setOpaque(true);
+								
 							}
 							else {
-								pb.setStringPainted(false);
+								pb.setOpaque(false);
 							}
+							
+							
 							int v = (int) (h.distanceRun*pb.getMaximum()/currentRace.getDistance());
 							pb.setValue(v);
 							h.setProgress(pb);
 							
 							if ( h.distanceRun >= currentRace.getDistance()) {
 								h.distanceRun = currentRace.getDistance();
-								System.out.println(h + "-" + timer + "s");
-								
 								h.finished = true;
 								currentRace.resultado.add(h);
 								pb.setString(currentRace.resultado.size() + "º");
@@ -440,10 +474,12 @@ public class TableHorseRace extends JPanel{
 							}
 						}
 					}
-					Collections.sort(currentRace.getHorses());
-					//System.out.println(horses);
-					timer ++;
-					//System.out.println(timer);
+					SwingUtilities.invokeLater(() -> Collections.sort(currentRace.getHorses()));
+					SwingUtilities.invokeLater(() -> System.out.println(currentRace.getHorses()));
+					
+					
+					timer += 40/1000f;
+					System.out.println("--------------------------------------------------------------------------------------");
 					Thread.sleep(Main.REFRESH_RATE);
 				} catch (InterruptedException e) {
 					
