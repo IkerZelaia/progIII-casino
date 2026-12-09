@@ -11,7 +11,7 @@ import java.util.List;
 
 public class db_manager {
 
-    private static final String URL = "jdbc:sqlite:res/casino.db";
+    private static final String URL = "jdbc:sqlite:res/casino_db.jar";
 
     public static Connection conectar() throws SQLException {
         return DriverManager.getConnection(URL);
@@ -84,7 +84,7 @@ public class db_manager {
         }
     }
 
-    // Sobrescribe el saldo exacto (útil al terminar rondas de Blackjack o Slots)
+    // Sobrescribe el saldo exacto
     public static void actualizarSaldo(int idJugador, int nuevoSaldo) {
         String sql = "UPDATE jugadores SET saldo = ? WHERE id = ?";
         try (Connection conn = conectar(); PreparedStatement pstmt = conn.prepareStatement(sql)) {

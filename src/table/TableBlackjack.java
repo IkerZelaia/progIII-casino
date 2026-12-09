@@ -308,6 +308,7 @@ public class TableBlackjack extends JPanel {
 	
 	// sumar dinero a la apuesta si tiene saldo
 	private void apostar(int cantidad) {
+		this.saldo = window.getJugadorActual().getSaldo();
 	    if (saldo >= cantidad) {
 	        saldo -= cantidad;
 	        apuestaActual += cantidad;
@@ -462,6 +463,12 @@ public class TableBlackjack extends JPanel {
         manoRepartidor.clear();
         actualizarMesa();
         configurarFaseApuesta(true);
+        
+        saldo += premio;
+        apuestaActual = 0;
+        window.getJugadorActual().setSaldo(saldo);
+        db.db_manager.actualizarSaldo(window.getJugadorActual().getId(), saldo);
+        actualizarTextosDinero();
     }
 
     private void plantarse() {
