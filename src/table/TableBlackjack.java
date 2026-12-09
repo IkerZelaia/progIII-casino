@@ -47,6 +47,7 @@ public class TableBlackjack extends JPanel {
 	private static final long serialVersionUID = 1L;
 	private JLabel lblTitulo;
 	private JButton btnVolverMenu;
+	
 	private JButton btnHistorial;
 	
 	private JPanel panelRepartidor;
@@ -92,18 +93,23 @@ public class TableBlackjack extends JPanel {
 		btnVolverMenu = new JButton("Volver al Menu");
 		estilizarBoton(btnVolverMenu, COLOR_BURDEOS, COLOR_BURDEOS_HOVER);
 		btnVolverMenu.addActionListener(e -> this.window.mostrarMenu());
-		
+
+		JButton btnRetos = new JButton("Retos");
+		estilizarBoton(btnRetos, COLOR_ACCION, COLOR_ACCION_HOVER);
+		btnRetos.addActionListener(e -> new VentanaRetosBlackjack().setVisible(true));
+
+		btnHistorial = new JButton("Historial");
+		estilizarBoton(btnHistorial, COLOR_ACCION, COLOR_ACCION_HOVER);
+		btnHistorial.addActionListener(e -> new HistorialBlackjack().setVisible(true));
+
+		JPanel panelDerecha = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+		panelDerecha.setOpaque(false);
+		panelDerecha.add(btnRetos);
+		panelDerecha.add(btnHistorial);
+
 		panelSuperior.add(btnVolverMenu, BorderLayout.WEST);
 		panelSuperior.add(lblTitulo, BorderLayout.CENTER);
-		panelSuperior.add(Box.createHorizontalStrut(btnVolverMenu.getPreferredSize().width), BorderLayout.EAST);
-		
-		btnHistorial = new JButton("Historial");
-        estilizarBoton(btnHistorial, COLOR_ACCION, COLOR_ACCION_HOVER);
-        btnHistorial.addActionListener(e -> new HistorialBlackjack().setVisible(true));
-
-        panelSuperior.add(btnVolverMenu, BorderLayout.WEST);
-        panelSuperior.add(lblTitulo, BorderLayout.CENTER);
-        panelSuperior.add(btnHistorial, BorderLayout.EAST);
+		panelSuperior.add(panelDerecha, BorderLayout.EAST);
 
 		JPanel panelCentro = new JPanel(new BorderLayout(0, 10));
 		panelCentro.setBackground(COLOR_TAPETE);
