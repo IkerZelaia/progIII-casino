@@ -11,7 +11,7 @@ import java.util.List;
 
 public class db_manager {
 
-    private static final String URL = "jdbc:sqlite:res/casino_db.jar";
+    private static final String URL = "jdbc:sqlite:res/db/casino_db.db";
 
     public static Connection conectar() throws SQLException {
         return DriverManager.getConnection(URL);
@@ -29,10 +29,13 @@ public class db_manager {
 
             // Si no hay jugadores registrados, creamos dos por defecto
             ResultSet rs = stmt.executeQuery("SELECT COUNT(*) AS total FROM jugadores");
-            if (rs.next() && rs.getInt("total") == 0) {
+            boolean c = rs.next() && rs.getInt("total") == 0;
+            rs.close();
+            if (c) {
                 crearJugador("Jugador 1", 1000);
                 crearJugador("Jugador VIP", 2500);
             }
+            
         } catch (SQLException e) {
             System.err.println("Error al inicializar BD: " + e.getMessage());
         }

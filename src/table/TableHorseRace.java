@@ -97,6 +97,7 @@ public class TableHorseRace extends JPanel{
 			catch (Exception e2) {
 				
 			}
+			this.window.actualizarSaldoActual(dinero);
 			this.window.mostrarMenu();
 		});
 		botonReturn.setHorizontalAlignment(SwingConstants.LEFT);
@@ -112,7 +113,7 @@ public class TableHorseRace extends JPanel{
 		lTitulo.setFont(new Font("Times New Roman", Font.BOLD, 30));
 		panelMenu.add(lTitulo, BorderLayout.CENTER);
 		
-		dinero = 2000;
+		dinero = window.getSaldoActual();
 		labelDinero = new JLabel("Dinero: " + Math.round(dinero*100)/100.0, SwingConstants.LEADING);
 		labelDinero.setFont(new Font("Times New Roman", Font.PLAIN, 15));
 		labelDinero.setForeground(COLOR_DORADO);

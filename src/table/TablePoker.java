@@ -202,7 +202,7 @@ public class TablePoker extends JPanel {
 			game.shutdown();
 		}
 		listener = new GameListener();
-		game = new PokerGame(playerNum, deck, listener);
+		game = new PokerGame(playerNum, deck, listener, window.getSaldoActual());
 	}
 
 	private void onNuevaPartida() {
@@ -229,7 +229,9 @@ public class TablePoker extends JPanel {
 	}
 
 	private void volverAlMenu() {
+		
 		detener();
+		window.actualizarSaldoActual(game.getPlayer().getChips());
 		window.mostrarMenu();
 	}
 

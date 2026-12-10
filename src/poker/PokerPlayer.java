@@ -41,6 +41,8 @@ public class PokerPlayer {
 		hole.clear();
 	}
 	
-	
+	public int getChips() {
+		return this.chips;
+	}
 	
 }

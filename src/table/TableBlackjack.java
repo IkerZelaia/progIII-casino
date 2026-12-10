@@ -63,7 +63,7 @@ public class TableBlackjack extends JPanel {
 	private JButton btnPlantarse;
 	
 	//
-	private int saldo = 1000;
+	private int saldo;
 	private int apuestaActual = 0;
 	
 	//barajas
@@ -75,7 +75,8 @@ public class TableBlackjack extends JPanel {
 
 	public TableBlackjack(Window window) {
 		this.window = window;
-		
+		this.saldo = window.getSaldoActual();
+				
 		setLayout(new BorderLayout());
 
 		JPanel panelSuperior = new JPanel(new BorderLayout());

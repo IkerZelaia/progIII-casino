@@ -43,13 +43,13 @@ public class PokerGame extends Thread{
 	private String phase = "Esperando inicio";
 	private boolean handRunning;
 	
-	public PokerGame(int numPlayers, Deck deck, PokerListener listener) {
+	public PokerGame(int numPlayers, Deck deck, PokerListener listener, int saldo) {
 		super("PokerGame");
 		setDaemon(true);   // si se cierra la ventana, el hilo no mantiene viva la JVM (IA)
 		this.deck = deck;
 		this.listener = listener;
 		int n = Math.max(2, Math.min(8, numPlayers));
-		players.add(new PokerPlayer("T\u00fa", true, START_CHIPS));
+		players.add(new PokerPlayer("T\u00fa", true, saldo));
 		for (int i = 1; i < n; i++) {
 			players.add(new PokerPlayer(BOT_NAMES[(i - 1) % BOT_NAMES.length], false, START_CHIPS));
 		}
@@ -517,6 +517,14 @@ public class PokerGame extends Thread{
 			return new PokerView.Table(Collections.unmodifiableList(seats), List.copyOf(board), pot, phase, ht,
 					hand, false);
 		}
-	
+		
+		public PokerPlayer getPlayer() {
+			for (PokerPlayer p : players) {
+				if (p.human) {
+					return p;
+				}
+			}
+			return null;
+		}
 	}
 
