@@ -91,4 +91,20 @@ public class Window extends JFrame {
 	public void setJugadorActual(db_player jugadorActual) {
 		this.jugadorActual = jugadorActual;
 	}
+	public int getSaldoActual() {
+		if (jugadorActual != null) {
+			return jugadorActual.getSaldo();
+		}
+		return 1000; // por si no hay conexion con bd
+	}
+
+	public void actualizarSaldoActual(int nuevoSaldo) {
+		if (nuevoSaldo < 0) {
+			nuevoSaldo = 0;
+		}
+		if (jugadorActual != null) {
+			jugadorActual.setSaldo(nuevoSaldo);
+			db_manager.actualizarSaldo(jugadorActual.getId(), nuevoSaldo);
+		}
+	}
 }
