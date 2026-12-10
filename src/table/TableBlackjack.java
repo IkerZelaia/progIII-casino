@@ -93,7 +93,14 @@ public class TableBlackjack extends JPanel {
 
 		btnVolverMenu = new JButton("Volver al Menu");
 		estilizarBoton(btnVolverMenu, COLOR_BURDEOS, COLOR_BURDEOS_HOVER);
-		btnVolverMenu.addActionListener(e -> this.window.mostrarMenu());
+		btnVolverMenu.addActionListener(e -> {
+			if (btnRepartir.isEnabled() && apuestaActual > 0) {
+				saldo += apuestaActual;
+				apuestaActual = 0;
+				window.actualizarSaldoActual(saldo);
+			}
+			this.window.mostrarMenu();
+		});
 
 		JButton btnRetos = new JButton("Retos");
 		estilizarBoton(btnRetos, COLOR_ACCION, COLOR_ACCION_HOVER);
@@ -324,15 +331,17 @@ public class TableBlackjack extends JPanel {
 	
 	
 	// sumar dinero a la apuesta si tiene saldo
+	
 	private void apostar(int cantidad) {
-		this.saldo = window.getJugadorActual().getSaldo();
-	    if (saldo >= cantidad) {
-	        saldo -= cantidad;
-	        apuestaActual += cantidad;
-	        actualizarTextosDinero();
-	    } else {
-	        JOptionPane.showMessageDialog(this, "No tienes suficiente saldo para esa ficha.", "Saldo insuficiente", JOptionPane.WARNING_MESSAGE);
-	    }
+		if (saldo >= cantidad) {
+			saldo -= cantidad;
+			apuestaActual += cantidad;
+			window.actualizarSaldoActual(saldo);
+			actualizarTextosDinero();
+		} else {
+			JOptionPane.showMessageDialog(this, "No tienes suficiente saldo para esa ficha.",
+					"Saldo insuficiente", JOptionPane.WARNING_MESSAGE);
+		}
 	}
 
 	// actualiza etiqueetas de saldo
@@ -470,23 +479,20 @@ public class TableBlackjack extends JPanel {
         }
     }
 
-    private void finalizarRonda(String titulo, String mensaje, int premio) {
-        JOptionPane.showMessageDialog(this, mensaje, titulo, JOptionPane.INFORMATION_MESSAGE);
-        saldo += premio;
-        apuestaActual = 0;
-        actualizarTextosDinero();
+	private void finalizarRonda(String titulo, String mensaje, int premio) {
+		JOptionPane.showMessageDialog(this, mensaje, titulo, JOptionPane.INFORMATION_MESSAGE);
 
-        manoJugador.clear();
-        manoRepartidor.clear();
-        actualizarMesa();
-        configurarFaseApuesta(true);
-        
-        saldo += premio;
-        apuestaActual = 0;
-        window.getJugadorActual().setSaldo(saldo);
-        db.db_manager.actualizarSaldo(window.getJugadorActual().getId(), saldo);
-        actualizarTextosDinero();
-    }
+		saldo += premio;
+		apuestaActual = 0;
+		window.actualizarSaldoActual(saldo);
+		actualizarTextosDinero();
+
+		manoJugador.clear();
+		manoRepartidor.clear();
+		actualizarMesa();
+		configurarFaseApuesta(true);
+	}
+	
 
     private void plantarse() {
         // cartas repartdor

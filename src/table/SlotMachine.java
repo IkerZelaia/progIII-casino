@@ -31,21 +31,28 @@ public class SlotMachine extends JPanel {
     private static final Color COLOR_BURDEOS_HOVER = new Color(145, 25, 45);
     private static final Color COLOR_ACCION = new Color(0, 100, 0);
     private static final Color COLOR_ACCION_HOVER = new Color(0, 135, 0);
+    
+    private static final int COSTE_TIRADA = 10;
+    private static final int PREMIO_JACKPOT = 150;
 
     
     private JLabel slot1, slot2, slot3;
     private JButton spinButton;
     private Random random;
     private Window window; 
+    private JLabel lblSaldo;
+    private JButton backButton;
+    private int saldo;
+    
 
     private ImageIcon[] arrayImagenes;
 
     public SlotMachine(Window window) {
         this.window = window;
+        this.saldo = window.getSaldoActual();
+
         
         setLayout(new BorderLayout(20, 50));
-        
-       
         setBackground(COLOR_TAPETE);
         setBorder(BorderFactory.createEmptyBorder(50, 100, 100, 100));
         random = new Random();
@@ -74,8 +81,20 @@ public class SlotMachine extends JPanel {
         titleLabel.setFont(new Font(Font.SERIF, Font.BOLD, 54));
         titleLabel.setForeground(COLOR_DORADO); 
         
+        lblSaldo = new JLabel();
+        lblSaldo.setFont(new Font(Font.SERIF, Font.BOLD, 18));
+        lblSaldo.setForeground(COLOR_DORADO);
+        lblSaldo.setBackground(COLOR_BARRA);
+        lblSaldo.setOpaque(true);
+        lblSaldo.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_DORADO, 2),
+                BorderFactory.createEmptyBorder(8, 16, 8, 16)
+        ));
+        actualizarTextoSaldo();
+        
         topPanel.add(backButton, BorderLayout.WEST);
         topPanel.add(titleLabel, BorderLayout.CENTER);
+        topPanel.add(lblSaldo, BorderLayout.EAST);
         
         JPanel numbersPanel = new JPanel(new GridLayout(1, 3, 30, 0));
         numbersPanel.setOpaque(false);
@@ -96,6 +115,10 @@ public class SlotMachine extends JPanel {
         add(topPanel, BorderLayout.NORTH); 
         add(numbersPanel, BorderLayout.CENTER);
         add(spinButton, BorderLayout.SOUTH);
+    }
+    
+    private void actualizarTextoSaldo() {
+        lblSaldo.setText("Saldo: " + saldo + " €");
     }
 
     
@@ -153,8 +176,25 @@ public class SlotMachine extends JPanel {
     }
 
     private void tirarDeLaPalanca() {
+    	if (saldo < COSTE_TIRADA) {
+            JOptionPane.showMessageDialog(
+                this,
+                "No tienes saldo suficiente. Necesitas al menos " + COSTE_TIRADA + " € para tirar.",
+                "Saldo insuficiente",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+    	
+    	// Descontar coste de tirada y guardar en BD
+        saldo -= COSTE_TIRADA;
+        window.actualizarSaldoActual(saldo);
+        actualizarTextoSaldo();
+        
+        
         spinButton.setEnabled(false);
         spinButton.setBackground(Color.GRAY);
+        backButton.setEnabled(false);
 
         Thread hiloSpin = new Thread(() -> {
             ImageIcon img1 = null, img2 = null, img3 = null;
@@ -188,8 +228,13 @@ public class SlotMachine extends JPanel {
             SwingUtilities.invokeLater(() -> {
                 spinButton.setEnabled(true);
                 spinButton.setBackground(COLOR_ACCION);
+                backButton.setEnabled(true);
                 
                 if (res1 == res2 && res2 == res3) {
+                	saldo += PREMIO_JACKPOT;
+                    window.actualizarSaldoActual(saldo);
+                    actualizarTextoSaldo();
+                    
                     JOptionPane.showMessageDialog(
                         SlotMachine.this, 
                         "¡JACKPOT! Has ganado el premio mayor.", 

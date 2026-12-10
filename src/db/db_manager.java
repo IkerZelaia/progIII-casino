@@ -10,12 +10,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class db_manager {
+	
+	
 
     private static final String URL = "jdbc:sqlite:res/db/casino_db.db";
 
     public static Connection conectar() throws SQLException {
         return DriverManager.getConnection(URL);
     }
+    
+    
 
     public static void inicializarBD() {
         String sqlTabla = "CREATE TABLE IF NOT EXISTS jugadores ("
@@ -54,6 +58,8 @@ public class db_manager {
         }
     }
 
+    
+    
     public static List<db_player> obtenerJugadores() {
         List<db_player> lista = new ArrayList<>();
         String sql = "SELECT id, nombre, saldo FROM jugadores ORDER BY id ASC";
@@ -74,11 +80,16 @@ public class db_manager {
         }
         return lista;
     }
+    
+    
+    
 
     // Suma dinero al saldo existente en la base de datos
     public static void ingresarDinero(int idJugador, int cantidad) {
+    	
         String sql = "UPDATE jugadores SET saldo = saldo + ? WHERE id = ?";
         try (Connection conn = conectar(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+        	
             pstmt.setInt(1, cantidad);
             pstmt.setInt(2, idJugador);
             pstmt.executeUpdate();
@@ -86,9 +97,12 @@ public class db_manager {
             System.err.println("Error al ingresar dinero: " + e.getMessage());
         }
     }
+    
+    
 
     // Sobrescribe el saldo exacto
     public static void actualizarSaldo(int idJugador, int nuevoSaldo) {
+    	
         String sql = "UPDATE jugadores SET saldo = ? WHERE id = ?";
         try (Connection conn = conectar(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, nuevoSaldo);
