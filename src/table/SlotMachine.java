@@ -1,6 +1,7 @@
 package table;
 
 import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Font;
@@ -31,16 +32,24 @@ public class SlotMachine extends JPanel {
     private static final Color COLOR_BURDEOS_HOVER = new Color(145, 25, 45);
     private static final Color COLOR_ACCION = new Color(0, 100, 0);
     private static final Color COLOR_ACCION_HOVER = new Color(0, 135, 0);
+    private static final Color COLOR_VERDE_PREMIO = new Color(60, 220, 110);
     
     private static final int COSTE_TIRADA = 10;
-    private static final int PREMIO_JACKPOT = 150;
+    private static final int[] MULTIPLICADORES = { 5, 10, 15, 30 }; // 50€, 100€, 150€, 300€
 
+    private static final String[] RUTAS_IMAGENES = {
+        "res/figura1.jpg",
+        "res/figura2.jpg",
+        "res/figura3.jpg",
+        "res/figura4.jpg"
+    };
     
     private JLabel slot1, slot2, slot3;
     private JButton spinButton;
     private Random random;
     private Window window; 
     private JLabel lblSaldo;
+    private JLabel lblEstado;
     private JButton backButton;
     private int saldo;
     
@@ -73,7 +82,7 @@ public class SlotMachine extends JPanel {
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.setOpaque(false); 
 
-        JButton backButton = new JButton("Volver al Menu");
+        backButton = new JButton("Volver al Menu");
         estilizarBoton(backButton, COLOR_BURDEOS, COLOR_BURDEOS_HOVER);
         backButton.addActionListener(e -> window.mostrarMenu());
 
@@ -113,12 +122,54 @@ public class SlotMachine extends JPanel {
         spinButton.addActionListener(e -> tirarDeLaPalanca());
 
         add(topPanel, BorderLayout.NORTH); 
-        add(numbersPanel, BorderLayout.CENTER);
+        JPanel centerPanel = new JPanel(new BorderLayout(0, 20));
+        centerPanel.setOpaque(false);
+
+        lblEstado = new JLabel("Pulsa SPIN para jugar (" + COSTE_TIRADA + " € por tirada)", SwingConstants.CENTER);
+        lblEstado.setFont(new Font(Font.SERIF, Font.BOLD, 20));
+        lblEstado.setForeground(Color.WHITE);
+
+        centerPanel.add(crearPanelPremios(), BorderLayout.NORTH);
+        centerPanel.add(numbersPanel, BorderLayout.CENTER);
+        centerPanel.add(lblEstado, BorderLayout.SOUTH);
+
+        add(topPanel, BorderLayout.NORTH);
+        add(centerPanel, BorderLayout.CENTER);
+        add(spinButton, BorderLayout.SOUTH);
         add(spinButton, BorderLayout.SOUTH);
     }
     
     private void actualizarTextoSaldo() {
         lblSaldo.setText("Saldo: " + saldo + " €");
+    }
+    private JPanel crearPanelPremios() {
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 6));
+        panel.setBackground(COLOR_BARRA);
+        panel.setBorder(BorderFactory.createLineBorder(COLOR_DORADO, 2));
+
+        Font fuentePremio = new Font(Font.SERIF, Font.BOLD, 15);
+
+        for (int i = 0; i < RUTAS_IMAGENES.length; i++) {
+            ImageIcon mini = cargarYRedimensionarImagen(RUTAS_IMAGENES[i], 32, 32);
+            int premio = COSTE_TIRADA * MULTIPLICADORES[i];
+            JLabel lbl = new JLabel(" ×3 = " + premio + " €", mini, SwingConstants.LEFT);
+            lbl.setFont(fuentePremio);
+            lbl.setForeground(i == RUTAS_IMAGENES.length - 1 ? COLOR_DORADO : Color.WHITE);
+            panel.add(lbl);
+        }
+
+        JLabel lblPareja = new JLabel("  |   2 iguales = " + COSTE_TIRADA + " €");
+        lblPareja.setFont(fuentePremio);
+        lblPareja.setForeground(new Color(220, 240, 220));
+        panel.add(lblPareja);
+
+        return panel;
+    }
+
+    private void restaurarBordesRodillos() {
+        slot1.setBorder(BorderFactory.createLineBorder(COLOR_DORADO, 8));
+        slot2.setBorder(BorderFactory.createLineBorder(COLOR_DORADO, 8));
+        slot3.setBorder(BorderFactory.createLineBorder(COLOR_DORADO, 8));
     }
 
     
@@ -191,6 +242,9 @@ public class SlotMachine extends JPanel {
         window.actualizarSaldoActual(saldo);
         actualizarTextoSaldo();
         
+        restaurarBordesRodillos();
+        lblEstado.setForeground(Color.WHITE);
+        lblEstado.setText("Girando rodillos...");
         
         spinButton.setEnabled(false);
         spinButton.setBackground(Color.GRAY);
@@ -231,16 +285,43 @@ public class SlotMachine extends JPanel {
                 backButton.setEnabled(true);
                 
                 if (res1 == res2 && res2 == res3) {
-                	saldo += PREMIO_JACKPOT;
+                    int indice = 0;
+                    for (int i = 0; i < arrayImagenes.length; i++) {
+                        if (arrayImagenes[i] == res1) {
+                            indice = i;
+                            break;
+                        }
+                    }
+
+                    int premio = COSTE_TIRADA * MULTIPLICADORES[indice];
+                    saldo += premio;
                     window.actualizarSaldoActual(saldo);
                     actualizarTextoSaldo();
-                    
+
+                    slot1.setBorder(BorderFactory.createLineBorder(COLOR_VERDE_PREMIO, 8));
+                    slot2.setBorder(BorderFactory.createLineBorder(COLOR_VERDE_PREMIO, 8));
+                    slot3.setBorder(BorderFactory.createLineBorder(COLOR_VERDE_PREMIO, 8));
+
+                    String titulo = (indice == arrayImagenes.length - 1) ? "¡JACKPOT MÁXIMO!" : "¡TRÍO GANADOR!";
+                    lblEstado.setForeground(COLOR_VERDE_PREMIO);
+                    lblEstado.setText(titulo + " Has ganado " + premio + " €.");
+
                     JOptionPane.showMessageDialog(
-                        SlotMachine.this, 
-                        "¡JACKPOT! Has ganado el premio mayor.", 
-                        "¡PREMIO!", 
+                        SlotMachine.this,
+                        titulo + "\nHas ganado " + premio + " €.",
+                        "¡PREMIO!",
                         JOptionPane.INFORMATION_MESSAGE
                     );
+                } else if (res1 == res2 || res1 == res3 || res2 == res3) {
+                    saldo += COSTE_TIRADA;
+                    window.actualizarSaldoActual(saldo);
+                    actualizarTextoSaldo();
+
+                    lblEstado.setForeground(COLOR_DORADO);
+                    lblEstado.setText("¡Pareja! Recuperas tus " + COSTE_TIRADA + " €.");
+                } else {
+                    lblEstado.setForeground(Color.WHITE);
+                    lblEstado.setText("Sin premio. ¡Vuelve a intentarlo!");
                 }
             });
         });

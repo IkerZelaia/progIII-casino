@@ -193,6 +193,11 @@ public class TablePoker extends JPanel {
 		habilitarControles(false);
 		btnNext.setVisible(false);
 	}
+	private void guardarSaldoActual() {
+		if (game != null && game.getPlayer() != null) {
+			window.actualizarSaldoActual(game.getPlayer().getChips());
+		}
+	}
 
 	private void crearPartida() {
 		if (listener != null) {
@@ -212,11 +217,17 @@ public class TablePoker extends JPanel {
 			if (r != JOptionPane.YES_OPTION) {
 				return;
 			}
+			guardarSaldoActual();
 		}
 		arrancarNueva();
 	}
 
 	private void arrancarNueva() {
+		if (window.getSaldoActual() <= 0) {
+			JOptionPane.showMessageDialog(this, "No tienes saldo suficiente para jugar al P\u00f3ker.",
+					"Saldo insuficiente", JOptionPane.WARNING_MESSAGE);
+			return;
+		}
 		crearPartida();
 		started = true;
 		humanTurn = null;
@@ -231,7 +242,9 @@ public class TablePoker extends JPanel {
 	private void volverAlMenu() {
 		
 		detener();
-		window.actualizarSaldoActual(game.getPlayer().getChips());
+		if (started) {
+			guardarSaldoActual();
+		}
 		window.mostrarMenu();
 	}
 
@@ -272,6 +285,7 @@ public class TablePoker extends JPanel {
 		public void onGameOver(String text, boolean humanWon) {
 			SwingUtilities.invokeLater(() -> {
 				if (!active) return;
+				guardarSaldoActual();
 				lblMensaje.setText(text);
 				habilitarControles(false);
 				Object[] opciones = { "Nueva partida", "Volver al men\u00fa" };
@@ -312,6 +326,9 @@ public class TablePoker extends JPanel {
 		}
 		wasMyTurn = myTurn;
 		habilitarControles(myTurn);
+		if (v.waitingNextHand() && !btnNext.isVisible()) {
+			guardarSaldoActual();
+		}
 		btnNext.setVisible(v.waitingNextHand());
 	}
 
