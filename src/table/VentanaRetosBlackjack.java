@@ -17,11 +17,18 @@ import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import java.awt.GridLayout;
 
 public class VentanaRetosBlackjack extends JDialog {
 
 	private static final long serialVersionUID = 1L;
 	private DefaultTableModel modeloTabla;
+	
+	private JLabel lblRango;
+	private JLabel lblPuntos;
+	private JLabel lblSiguienteRango;
+	private int puntosTotales;
+	
 	private String[] descripciones = {
 		"Gana tu primera mano en la mesa de Blackjack",
 		"Gana 2 partidas sumando exactamente 21 puntos",
@@ -37,16 +44,16 @@ public class VentanaRetosBlackjack extends JDialog {
 		setLayout(new BorderLayout(10, 10));
 		getContentPane().setBackground(new Color(20, 60, 35));
 
-		JPanel panelSuperior = new JPanel(new BorderLayout());
+		JPanel panelSuperior = new JPanel(new GridLayout(1, 3, 10, 10));
 		panelSuperior.setBackground(new Color(15, 45, 25));
-		JLabel lblTitulo = new JLabel("DESAFIOS DEL CASINO", SwingConstants.CENTER);
-		lblTitulo.setForeground(new Color(230, 190, 60));
-		lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 17));
-		lblTitulo.setBorder(BorderFactory.createEmptyBorder(12, 10, 12, 10));
-		panelSuperior.add(lblTitulo, BorderLayout.CENTER);
+		lblRango = crearCabecera("Rango: Bronce");		lblPuntos = crearCabecera("Puntos: 0 pts");
+		lblSiguienteRango = crearCabecera("Siguiente: 100 pts");
+		panelSuperior.add(lblRango);
+		panelSuperior.add(lblPuntos);
+		panelSuperior.add(lblSiguienteRango);
 		add(panelSuperior, BorderLayout.NORTH);
 
-		String[] columnas = {"Estado", "Reto", "Progreso", "Rango"};
+		String[] columnas = {"Estado", "Reto", "Progreso", "Puntos"};	
 		modeloTabla = new DefaultTableModel(columnas, 0) {
 			private static final long serialVersionUID = 1L;
 
@@ -119,7 +126,14 @@ public class VentanaRetosBlackjack extends JDialog {
 					celda.setText("  " + value.toString());
 				} else if (column == 3) {
 					celda.setHorizontalAlignment(SwingConstants.CENTER);
-					celda.setFont(new Font("SansSerif", Font.BOLD, 12));
+					celda.setFont(new Font("SansSerif", Font.BOLD, 13));
+					if (!isSelected) {
+						if (completado) {
+							celda.setForeground(new Color(0, 140, 0));
+						} else {
+							celda.setForeground(new Color(110, 110, 110));
+						}
+					}
 				}
 
 				return celda;
@@ -145,6 +159,7 @@ public class VentanaRetosBlackjack extends JDialog {
 
 	private void cargarRetos() {
 		modeloTabla.setRowCount(0);
+		puntosTotales = 0;
 		List<PartidaBlackjack> partidas = HistorialBlackjack.getListaPartidas();
 
 		int victorias = 0;
@@ -165,13 +180,15 @@ public class VentanaRetosBlackjack extends JDialog {
 
 		int mejorRacha = calcularMejorRacha(partidas, 0, 0, 0);
 
-		agregarFilaReto("Primera Victoria", victorias, 1, "Hierro");
-		agregarFilaReto("Blackjack Exacto (21)", victorias21, 2, "Bronce");
-		agregarFilaReto("Apostador", victoriasApuestaAlta, 2, "Plata");
-		agregarFilaReto("Imparable", mejorRacha, 3, "Oro");
+		agregarFilaReto("Primera Victoria", victorias, 1, 100);
+		agregarFilaReto("Blackjack EXACTO", victorias21, 2, 200);
+		agregarFilaReto("Apostador", victoriasApuestaAlta, 2, 250);
+		agregarFilaReto("Racha", mejorRacha, 3, 350);
+
+		actualizarRango();
 	}
 
-	private void agregarFilaReto(String titulo, int actual, int objetivo, String rango) {
+	private void agregarFilaReto(String titulo, int actual, int objetivo, int puntosReto) {
 		int progreso = actual;
 		if (progreso > objetivo) {
 			progreso = objetivo;
@@ -180,9 +197,48 @@ public class VentanaRetosBlackjack extends JDialog {
 		String estado = "EN CURSO";
 		if (progreso >= objetivo) {
 			estado = "COMPLETADO";
+			puntosTotales = puntosTotales + puntosReto;
 		}
-		Object[] fila = {estado, titulo, Integer.valueOf(porcentaje), rango};
+		Object[] fila = {estado, titulo, Integer.valueOf(porcentaje), "+" + puntosReto + " pts"};
 		modeloTabla.addRow(fila);
+	}
+	
+	
+	private void actualizarRango() {
+		String rango = "Hierro";
+		String textoSiguiente = "Siguiente: 100 pts (Bronce)";
+
+		if (puntosTotales >= 900) {
+			rango = "Inmortal";
+			textoSiguiente = "Rango máximo";
+		} else if (puntosTotales >= 750) {
+			rango = "Diamante";
+			textoSiguiente = "Siguiente: 900 pts (Inmortal)";
+		} else if (puntosTotales >= 600) {
+			rango = "Platino";
+			textoSiguiente = "Siguiente: 750 pts (Diamante)";
+		} else if (puntosTotales >= 450) {
+			rango = "Oro";
+			textoSiguiente = "Siguiente: 600 pts (Platino)";
+		} else if (puntosTotales >= 250) {
+			rango = "Plata";
+			textoSiguiente = "Siguiente: 450 pts (Oro)";
+		} else if (puntosTotales >= 100) {
+			rango = "Bronce";
+			textoSiguiente = "Siguiente: 250 pts (Plata)";
+		}
+
+		lblRango.setText("Rango: " + rango);
+		lblPuntos.setText("Puntos: " + puntosTotales + " pts");
+		lblSiguienteRango.setText(textoSiguiente);
+	}
+
+	private JLabel crearCabecera(String texto) {
+		JLabel label = new JLabel(texto, SwingConstants.CENTER);
+		label.setForeground(new Color(230, 190, 60));
+		label.setFont(new Font("SansSerif", Font.BOLD, 14));
+		label.setBorder(BorderFactory.createEmptyBorder(12, 5, 12, 5));
+		return label;
 	}
 
 	private int calcularMejorRacha(List<PartidaBlackjack> partidas, int indice, int rachaActual, int maxRacha) {
