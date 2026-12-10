@@ -131,7 +131,7 @@ public class TableBlackjack extends JPanel {
 
 		
 		
-		JPanel panelInferior = new JPanel(new GridLayout(2, 1));
+		JPanel panelInferior = new JPanel(new BorderLayout(0, 4));
 		panelInferior.setBackground(COLOR_BARRA);
 		panelInferior.setBorder(BorderFactory.createCompoundBorder(
 				BorderFactory.createMatteBorder(2, 0, 0, 0, COLOR_DORADO),
@@ -160,8 +160,9 @@ public class TableBlackjack extends JPanel {
 		
 		JPanel panelBotones = new JPanel();
 		panelBotones.setOpaque(false);
-		panelBotones.setLayout(new FlowLayout(FlowLayout.CENTER, 15, 10));
-
+		panelBotones.setLayout(new FlowLayout(FlowLayout.CENTER, 8, 4));
+		
+		
 		ImageIcon iconoFicha20 = cargarIconoEscalado("res/PokerChip_20.png", 100, 70);
 		btnFicha20 = new JButton(iconoFicha20);
 		btnFicha20.setBorderPainted(false);
@@ -197,6 +198,7 @@ public class TableBlackjack extends JPanel {
 
 		btnPedir = new JButton("Pedir Carta");
 		btnPlantarse = new JButton("Plantarse");
+		btnRepartir = new JButton("Repartir");
 		
 
 		panelBotones.add(btnFicha20);
@@ -211,21 +213,29 @@ public class TableBlackjack extends JPanel {
 		panelBotones.add(lblValor100);
 		
 		panelBotones.add(Box.createHorizontalStrut(30));
+		
 		panelBotones.add(btnPedir);
-		panelBotones.add(btnPlantarse);
 
-		panelInferior.add(panelInfoApuesta);
-		panelInferior.add(panelBotones);
+		
+		JPanel panelJunt = new JPanel(new GridLayout(2, 1, 0, 5));
+		panelJunt.setOpaque(false);
+		panelJunt.add(btnRepartir);
+		panelJunt.add(btnPlantarse);
+		panelBotones.add(panelJunt);
+		
 
+		
+		panelInferior.add(panelInfoApuesta, BorderLayout.NORTH);
+		panelInferior.add(panelBotones, BorderLayout.CENTER);
+
+		
+		
 		add(panelSuperior, BorderLayout.NORTH);
 		add(panelCentro, BorderLayout.CENTER);
 		add(panelInferior, BorderLayout.SOUTH);
 		
 		
-		btnRepartir = new JButton("Repartir");
-
-		panelBotones.add(Box.createHorizontalStrut(30));
-		panelBotones.add(btnRepartir);
+		
 		
 		//estilo botones
 		
@@ -239,14 +249,14 @@ public class TableBlackjack extends JPanel {
 		btnFicha50.addActionListener(e -> apostar(50));
 		btnFicha100.addActionListener(e -> apostar(100));
 
-		// Evento de Repartir (cambia de fase)
+		// Evento de repartir 
 		btnRepartir.addActionListener(e -> iniciarRonda());
 		btnPedir.addActionListener(e -> pedirCarta());
 		btnPlantarse.addActionListener(e -> plantarse());
 		
 		
 
-		// Dejamos la mesa preparada en "Fase de Apuesta"
+		//"Fase de Apuesta"
 		actualizarTextosDinero();
 		configurarFaseApuesta(true);
 		
