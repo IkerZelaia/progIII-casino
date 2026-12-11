@@ -1,4 +1,4 @@
-package poker;
+package games_poker;
 
 public interface PokerListener {
 

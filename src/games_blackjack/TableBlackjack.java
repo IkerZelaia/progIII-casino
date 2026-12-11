@@ -1,4 +1,4 @@
-package table;
+package games_blackjack;
 
 import java.awt.BorderLayout;
 

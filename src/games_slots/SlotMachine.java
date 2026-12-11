@@ -1,4 +1,4 @@
-package table;
+package games_slots;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -212,7 +212,7 @@ public class SlotMachine extends JPanel {
             }
         });
     }
-// copiado de blackjack
+// copiado de games_blackjack
     private ImageIcon cargarYRedimensionarImagen(String ruta, int width, int height) {
         java.io.File archivoImagen = new java.io.File(ruta);
         

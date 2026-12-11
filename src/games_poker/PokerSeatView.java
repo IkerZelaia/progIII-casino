@@ -1,4 +1,4 @@
-package table;
+package games_poker;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -14,7 +14,6 @@ import java.util.List;
 import javax.swing.JComponent;
 
 import card.Card;
-import poker.PokerView;
 
 
  public class PokerSeatView extends JComponent {

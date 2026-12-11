@@ -8,12 +8,12 @@ import javax.swing.JPanel;
 
 import db.db_manager;
 import db.db_player;
+import games_blackjack.TableBlackjack;
+import games_horse.TableHorseRace;
+import games_poker.TablePoker;
+import games_slots.SlotMachine;
 import menu.MainMenu;
-import table.Players_Panel;
-import table.SlotMachine;
-import table.TableBlackjack;
-import table.TableHorseRace;
-import table.TablePoker;
+import player.Players_Panel;
 
 public class Window extends JFrame {
 

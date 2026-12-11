@@ -1,4 +1,4 @@
-package horse;
+package games_horse;
 
 import java.util.ArrayList;
 import java.util.HashMap;

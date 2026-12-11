@@ -1,4 +1,4 @@
-package poker;
+package games_poker;
 
 public record PokerAction(Type type, int amount) {
 	public enum Type { FOLD, RAISE, CHECK, CALL}

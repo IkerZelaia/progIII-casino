@@ -1,4 +1,4 @@
-package table;
+package games_poker;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -23,10 +23,6 @@ import javax.swing.SwingUtilities;
 
 import card.Deck;
 import main.Window;
-import poker.PokerAction;
-import poker.PokerGame;
-import poker.PokerListener;
-import poker.PokerView;
 
 
 public class TablePoker extends JPanel {

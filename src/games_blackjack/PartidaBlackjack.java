@@ -1,4 +1,4 @@
-package table;
+package games_blackjack;
 
 public class PartidaBlackjack {
     private int ronda;

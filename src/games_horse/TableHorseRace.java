@@ -1,4 +1,4 @@
-package table;
+package games_horse;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -32,11 +32,7 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
-
-
-import horse.Horse;
-import horse.Horse.Style;
-import horse.Race;
+import games_horse.Horse.Style;
 import main.Main;
 import main.Window;
 

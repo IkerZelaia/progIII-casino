@@ -1,4 +1,4 @@
-package table;
+package games_poker;
 
 import java.awt.Color;
 import java.awt.GradientPaint;

@@ -1,4 +1,4 @@
-package horse;
+package games_horse;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;

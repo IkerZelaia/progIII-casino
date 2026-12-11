@@ -1,4 +1,4 @@
-package player;
+package games_poker;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -8,14 +8,14 @@ import javax.swing.JPanel;
 
 import card.Card;
 
-public class Player {
+public class PokerPlayerPanel {
 
 	private final String name;
 	private final boolean human;
 	private final JPanel panel;
 	private final List<Card> hand = new ArrayList<Card>();
 	
-	public Player(String name, boolean human, JPanel panel) {
+	public PokerPlayerPanel(String name, boolean human, JPanel panel) {
 		super();
 		this.name = name;
 		this.human = human;

@@ -1,4 +1,4 @@
-package table;
+package games_blackjack;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -17,6 +17,7 @@ import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+
 import java.awt.GridLayout;
 
 public class VentanaRetosBlackjack extends JDialog {
