@@ -68,7 +68,7 @@ public class VentanaRetosBlackjack extends JDialog {
 		));
 
 		lblImagenRango = new JLabel();
-		lblImagenRango.setPreferredSize(new Dimension(54, 54));
+		lblImagenRango.setPreferredSize(new Dimension(84, 84));
 		lblImagenRango.setHorizontalAlignment(SwingConstants.CENTER);
 		panelSuperior.add(lblImagenRango, BorderLayout.WEST);
 
@@ -353,32 +353,32 @@ public class VentanaRetosBlackjack extends JDialog {
 	private void actualizarRango() {
 		String rango = "Hierro";
 		String textoSiguiente = "Siguiente: 100 pts (Bronce)";
-		String rutaImagen = "imagenes/hierro.png";
+		String rutaImagen = "res/hierro.png";
 
 		if (puntosTotales >= 900) {
 			rango = "Inmortal";
 			textoSiguiente = "Rango máximo";
-			rutaImagen = "imagenes/inmortal.png";
+			rutaImagen = "res/inmortal.png";
 		} else if (puntosTotales >= 750) {
 			rango = "Diamante";
 			textoSiguiente = "Siguiente: 900 pts (Inmortal)";
-			rutaImagen = "imagenes/diamante.png";
+			rutaImagen = "res/diamante.png";
 		} else if (puntosTotales >= 600) {
 			rango = "Platino";
 			textoSiguiente = "Siguiente: 750 pts (Diamante)";
-			rutaImagen = "imagenes/platino.png";
+			rutaImagen = "res/platino.png";
 		} else if (puntosTotales >= 450) {
 			rango = "Oro";
 			textoSiguiente = "Siguiente: 600 pts (Platino)";
-			rutaImagen = "imagenes/oro.png";
+			rutaImagen = "res/oro.png";
 		} else if (puntosTotales >= 250) {
 			rango = "Plata";
 			textoSiguiente = "Siguiente: 450 pts (Oro)";
-			rutaImagen = "imagenes/plata.png";
+			rutaImagen = "res/plata.png";
 		} else if (puntosTotales >= 100) {
 			rango = "Bronce";
 			textoSiguiente = "Siguiente: 250 pts (Plata)";
-			rutaImagen = "imagenes/bronce.png";
+			rutaImagen = "res/bronce.png";
 		}
 
 		lblRango.setText("Rango: " + rango);
@@ -389,7 +389,7 @@ public class VentanaRetosBlackjack extends JDialog {
 
 	private ImageIcon cargarIconoRango(String ruta) {
 		ImageIcon iconoOriginal = new ImageIcon(ruta);
-		Image imagenEscalada = iconoOriginal.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH);
+		Image imagenEscalada = iconoOriginal.getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH);
 		return new ImageIcon(imagenEscalada);
 	}
 	
